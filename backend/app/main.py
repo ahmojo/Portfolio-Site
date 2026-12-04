@@ -275,12 +275,12 @@ def _silence_connection_reset(loop, context):
 def _security_headers() -> dict[str, str]:
     csp = (
         "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; "
+        "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://scripts.simpleanalyticscdn.com; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
         "img-src 'self' data: https:; "
         "media-src 'self'; "
-        "connect-src 'self' https://challenges.cloudflare.com; "
+        "connect-src 'self' https://challenges.cloudflare.com https://queue.simpleanalyticscdn.com; "
         "frame-src https://challenges.cloudflare.com; "
         "object-src 'none'; "
         "base-uri 'self'; "

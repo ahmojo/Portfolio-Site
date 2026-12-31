@@ -838,6 +838,7 @@ body[data-decoration="brackets"] .site-decoration span:nth-child(4){right:clamp(
   box-shadow:0 24px 54px -32px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.065);
   outline:none;
 }
+.cert-card picture{display:block;width:100%}
 .cert-card img{
   display:block;
   width:100%;
@@ -1466,7 +1467,7 @@ button.cct-metric-card:active{transform:translateY(1px)}
     <div class="skills reveal">
       <div class="sk-row">
         <div class="sk-key">languages</div>
-        <div class="sk-val"><span>Python</span><span>C#</span><span>JavaScript</span><span>HTML/CSS</span></div>
+        <div class="sk-val"><span>Python</span><span>C#</span><span>JavaScript</span><span>HTML/CSS</span><span>Go</span><span>TypeScript</span></div>
       </div>
       <div class="sk-row">
         <div class="sk-key">tools</div>
@@ -1741,27 +1742,51 @@ button.cct-metric-card:active{transform:translateY(1px)}
 
         <div class="cert-grid">
           <button class="cert-card preview-btn" data-stagger data-title="Learn Functional Programming in Python - Certificate" data-src="new_image/bootdev_certificate.png">
-            <img src="new_image/bootdev_certificate.png" alt="Learn Functional Programming in Python certificate" loading="lazy" />
+            <picture>
+              <source type="image/avif" srcset="new_image/bootdev_certificate.avif" />
+              <source type="image/webp" srcset="new_image/bootdev_certificate.webp" />
+              <img src="new_image/bootdev_certificate.png" alt="Learn Functional Programming in Python certificate" width="832" height="508" loading="lazy" decoding="async" />
+            </picture>
             <span class="cert-caption"><span class="cert-title">Functional Programming in Python</span><span class="cert-date">Apr 2026</span></span>
           </button>
           <button class="cert-card preview-btn" data-stagger data-title="Learn Object Oriented Programming in Python - Certificate" data-src="new_image/bootdev_certificate (3).png">
-            <img src="new_image/bootdev_certificate (3).png" alt="Learn Object Oriented Programming in Python certificate" loading="lazy" />
+            <picture>
+              <source type="image/avif" srcset="new_image/bootdev_certificate (3).avif" />
+              <source type="image/webp" srcset="new_image/bootdev_certificate (3).webp" />
+              <img src="new_image/bootdev_certificate (3).png" alt="Learn Object Oriented Programming in Python certificate" width="832" height="508" loading="lazy" decoding="async" />
+            </picture>
             <span class="cert-caption"><span class="cert-title">Object Oriented Programming</span><span class="cert-date">Mar 2026</span></span>
           </button>
           <button class="cert-card preview-btn" data-stagger data-title="Learn Git - Certificate" data-src="new_image/bootdev_certificate (5).png">
-            <img src="new_image/bootdev_certificate (5).png" alt="Learn Git certificate" loading="lazy" />
+            <picture>
+              <source type="image/avif" srcset="new_image/bootdev_certificate (5).avif" />
+              <source type="image/webp" srcset="new_image/bootdev_certificate (5).webp" />
+              <img src="new_image/bootdev_certificate (5).png" alt="Learn Git certificate" width="832" height="508" loading="lazy" decoding="async" />
+            </picture>
             <span class="cert-caption"><span class="cert-title">Learn Git</span><span class="cert-date">Mar 2026</span></span>
           </button>
           <button class="cert-card preview-btn" data-stagger data-title="Learn Linux - Certificate" data-src="new_image/bootdev_certificate (4).png">
-            <img src="new_image/bootdev_certificate (4).png" alt="Learn Linux certificate" loading="lazy" />
+            <picture>
+              <source type="image/avif" srcset="new_image/bootdev_certificate (4).avif" />
+              <source type="image/webp" srcset="new_image/bootdev_certificate (4).webp" />
+              <img src="new_image/bootdev_certificate (4).png" alt="Learn Linux certificate" width="832" height="508" loading="lazy" decoding="async" />
+            </picture>
             <span class="cert-caption"><span class="cert-title">Learn Linux</span><span class="cert-date">Feb 2026</span></span>
           </button>
           <button class="cert-card preview-btn" data-stagger data-title="Learn Docker - Certificate" data-src="new_image/bootdev_certificate (1).png">
-            <img src="new_image/bootdev_certificate (1).png" alt="Learn Docker certificate" loading="lazy" />
+            <picture>
+              <source type="image/avif" srcset="new_image/bootdev_certificate (1).avif" />
+              <source type="image/webp" srcset="new_image/bootdev_certificate (1).webp" />
+              <img src="new_image/bootdev_certificate (1).png" alt="Learn Docker certificate" width="832" height="508" loading="lazy" decoding="async" />
+            </picture>
             <span class="cert-caption"><span class="cert-title">Learn Docker</span><span class="cert-date">Feb 2026</span></span>
           </button>
           <button class="cert-card preview-btn" data-stagger data-title="Introduction to Python Course - Certificate" data-src="new_image/bootdev_certificate (2).png">
-            <img src="new_image/bootdev_certificate (2).png" alt="Introduction to Python Course certificate" loading="lazy" />
+            <picture>
+              <source type="image/avif" srcset="new_image/bootdev_certificate (2).avif" />
+              <source type="image/webp" srcset="new_image/bootdev_certificate (2).webp" />
+              <img src="new_image/bootdev_certificate (2).png" alt="Introduction to Python Course certificate" width="832" height="508" loading="lazy" decoding="async" />
+            </picture>
             <span class="cert-caption"><span class="cert-title">Introduction to Python</span><span class="cert-date">Feb 2026</span></span>
           </button>
         </div>
@@ -2625,13 +2650,27 @@ function normalizeGithubRepo(value){
     }
     return s;
   }
+  function certMedia(src, alt){
+    const raster = /\.(png|jpe?g|gif)$/i.test(src);
+    const dims = /bootdev_certificate/i.test(src) ? ' width="832" height="508"' : '';
+    if(!raster){
+      return `<img src="${src}" alt="${alt}" loading="lazy" decoding="async"${dims} />`;
+    }
+    const avif = src.replace(/\.(png|jpe?g|gif)$/i, '.avif');
+    const webp = src.replace(/\.(png|jpe?g|gif)$/i, '.webp');
+    return `<picture>
+        <source type="image/avif" srcset="${avif}" />
+        <source type="image/webp" srcset="${webp}" />
+        <img src="${src}" alt="${alt}" loading="lazy" decoding="async"${dims} />
+      </picture>`;
+  }
   function renderCert(l){
     const title = esc(l.title || l.name || 'Certificate');
     const src = esc(l.src || '');
     const name = esc(certName(l.name));
     const date = esc(compactDate(l.date));
     return `<button class="cert-card preview-btn" data-stagger data-title="${title}" data-src="${src}">
-      <img src="${src}" alt="${title}" loading="lazy" />
+      ${certMedia(src, title)}
       <span class="cert-caption"><span class="cert-title">${name}</span><span class="cert-date">${date}</span></span>
     </button>`;
   }

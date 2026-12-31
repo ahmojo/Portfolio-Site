@@ -35,7 +35,7 @@ def test_project_endpoint_prefers_saved_english_copy():
         },
     }
 
-    with patch("app.main.load_content", return_value=content):
+    with patch("app.project_seo.load_content", return_value=content):
         response = TestClient(app).get("/api/project/portfolio?lang=en")
 
     assert response.status_code == 200
@@ -64,7 +64,7 @@ def test_project_endpoint_keeps_default_copy_for_other_locales():
         "translations": {"en": {"projects": [{"slug": "portfolio", "title": "This portfolio"}]}},
     }
 
-    with patch("app.main.load_content", return_value=content):
+    with patch("app.project_seo.load_content", return_value=content):
         response = TestClient(app).get("/api/project/portfolio?lang=de")
 
     assert response.status_code == 200

@@ -38,6 +38,8 @@ from .analytics_storage import (
 )
 from .config import settings, validate_production_settings
 from .db import init_db, load_content
+from .images import SITE_ROOT as IMAGE_SITE_ROOT
+from .images import derived_image_response
 from .privacy import (
     _is_trusted_proxy,
     daily_visitor_hash,
@@ -45,6 +47,7 @@ from .privacy import (
     resolve_client_ip,
 )
 from .restore_upload import RestoreUploadTooLarge, stage_restore_upload
+from .project_seo import find_project, project_page_response, request_lang
 from .routers import content, feedback, now, open_source, projects, stats, upload, uptime
 from .security import require_admin, router as auth_router
 
@@ -572,43 +575,10 @@ def create_app() -> FastAPI:
 
     @app.get("/api/project/{slug}")
     def get_project(slug: str, lang: str = "de"):
-        data = load_content()
-        for project in data.get("projects", []):
-            if project.get("slug") == slug:
-                result = dict(project)
-                if lang == "en":
-                    translations = data.get("translations", {})
-                    english = translations.get("en", {}) if isinstance(translations, dict) else {}
-                    english = english if isinstance(english, dict) else {}
-                    translated = next(
-                        (
-                            item
-                            for item in english.get("projects", [])
-                            if item.get("slug") == slug
-                        ),
-                        None,
-                    )
-                    if isinstance(translated, dict):
-                        for field in ("title", "desc", "stack", "content"):
-                            if isinstance(translated.get(field), str):
-                                result[field] = translated[field]
-                        if isinstance(translated.get("badges"), list):
-                            result["badges"] = [
-                                {
-                                    **badge,
-                                    **(
-                                        {"label": translated["badges"][index]["label"]}
-                                        if index < len(translated["badges"])
-                                        and isinstance(translated["badges"][index], dict)
-                                        and isinstance(translated["badges"][index].get("label"), str)
-                                        else {}
-                                    ),
-                                }
-                                for index, badge in enumerate(result.get("badges", []))
-                            ]
-                        result["_localized"] = "en"
-                return result
-        return JSONResponse({"detail": "project not found"}, status_code=404)
+        project = find_project(slug, "en" if lang == "en" else "de")
+        if project is None:
+            return JSONResponse({"detail": "project not found"}, status_code=404)
+        return project
 
     @app.get("/api/backup", dependencies=[Depends(require_admin)])
     def download_backup():
@@ -679,20 +649,36 @@ def create_app() -> FastAPI:
         return _public_html("index.html")
 
     @app.get("/p/{slug}")
-    def project_page(slug: str):
+    def project_page(slug: str, request: Request):
         deep = SITE_ROOT / "p" / "page.html"
         if deep.is_file():
-            if slug in _project_slugs():
-                return _inject_script(deep, "/api/analytics/client.js")
+            rendered = project_page_response(
+                deep,
+                slug=slug,
+                lang=request_lang(request),
+                analytics_script=(
+                    "/api/analytics/client.js" if slug in _project_slugs() else None
+                ),
+            )
+            if rendered is not None:
+                return rendered
             return FileResponse(deep)
         return _public_html("index.html")
 
-    for sub in ("vids", "new_image", "uploads"):
-        directory = SITE_ROOT / sub
-        directory.mkdir(parents=True, exist_ok=True)
-        app.mount(
-            f"/{sub}", StaticFiles(directory=directory), name=sub
-        )
+    vids_dir = SITE_ROOT / "vids"
+    vids_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/vids", StaticFiles(directory=vids_dir), name="vids")
+
+    for sub in ("new_image", "uploads"):
+        (SITE_ROOT / sub).mkdir(parents=True, exist_ok=True)
+
+    @app.api_route("/new_image/{path:path}", methods=["GET", "HEAD"])
+    def new_image_file(path: str):
+        return derived_image_response(IMAGE_SITE_ROOT / "new_image", path)
+
+    @app.api_route("/uploads/{path:path}", methods=["GET", "HEAD"])
+    def upload_file(path: str):
+        return derived_image_response(IMAGE_SITE_ROOT / "uploads", path)
 
     @app.get("/{path:path}")
     def index(path: str):

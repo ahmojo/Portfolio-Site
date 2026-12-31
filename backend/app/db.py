@@ -111,7 +111,7 @@ DEFAULT_CONTENT = {
         {"value": "1", "decorator": "", "label": "Hackathon"},
     ],
     "skills": [
-        {"key": "languages", "items": ["Python", "C#", "JavaScript", "HTML/CSS"]},
+        {"key": "languages", "items": ["Python", "C#", "JavaScript", "HTML/CSS", "Go", "TypeScript"]},
         {"key": "tools", "items": ["Docker", "Git", "PowerShell", "LiteDB", "MSSQL"]},
         {"key": "interests", "items": ["Backend", "Databases", "Cybersecurity", "Computer Vision", "Machine Learning"]},
     ],
